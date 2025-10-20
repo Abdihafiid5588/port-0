@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Theme tokens via CSS variables */
+:root, html.theme-dark {
+  --bg: #071028; /* background (dark) */
+  --surface: #0b1a2b; /* surface (dark) */
+  --text: #e2e8f0;
+  --muted: #94a3b8; /* muted text dark */
+  --glass: rgba(255,255,255,0.06);
+  --neon: #00f5ff;
+  --accent: #ff6b6b;
+}
+html.theme-light {
+  --bg: #f8fafc; /* background (light) */
+  --surface: #ffffff; /* or #f1f5f9 subtle */
+  --text: #0f172a;
+  --muted: #475569; /* muted text light */
+  --glass: rgba(2,6,23,0.04);
+  --neon: #00d6df; /* slightly dimmer in light */
+  --accent: #ff6b6b;
+}
+
+html, body, #root {
+  height: 100%;
+}
+body {
+  @apply bg-bg text-text font-body antialiased;
+  background-image: var(--hero-gradient, linear-gradient(135deg,#001122 0%, #071028 40%, #0b1a2b 100%));
+  background-attachment: fixed;
+}
+
+/********* Base gradient + noise overlay *********/
+.bg-gradient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(135deg,#001122 0%, #071028 40%, #0b1a2b 100%);
+  z-index: -2;
+  will-change: transform;
+}
+.noise-overlay::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .06;
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="4" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23n)" opacity="0.4"/></svg>');
+  mix-blend-mode: overlay;
+}
+
+/********* Glint button pseudo-element *********/
+.glint-btn {
+  position: relative;
+  overflow: hidden;
+}
+.glint-btn::after {
+  content: "";
+  position: absolute;
+  top: -100%;
+  left: -50%;
+  width: 50%;
+  height: 300%;
+  transform: rotate(25deg);
+  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.6) 50%, rgba(255,255,255,0) 100%);
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+.glint-btn:hover::after { opacity: .9; animation: glint 0.8s forwards; }
+@keyframes glint {
+  0% { transform: translateX(-150%) rotate(25deg); }
+  100% { transform: translateX(250%) rotate(25deg); }
+}
+
+/* Utility classes */
+.glass {
+  background: var(--glass);
+  backdrop-filter: saturate(180%) blur(16px);
+}
+.focus-ring {
+  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-neon focus-visible:ring-offset-2 focus-visible:ring-offset-bg;
+}
+
+/* Progress bars */
+.skill-track { @apply w-full h-2 rounded-full bg-surface/60; }
+.skill-bar { @apply h-2 rounded-full bg-neon shadow-neon-sm will-change-transform; }
+
+/* Left nav width helper */
+:root{ --left-nav-w: 5rem; }
+@media (max-width: 768px){ :root{ --left-nav-w: 0rem; } }
+
+/* Smooth scrolling */
+html { scroll-behavior: smooth; }
