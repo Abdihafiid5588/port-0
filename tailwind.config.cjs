@@ -1,4 +1,4 @@
-/**** Tailwind Config ****/
+// tailwind.config.cjs
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: ['class', '[data-theme="dark"]'],
@@ -9,13 +9,14 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        bg: 'var(--bg)',
-        surface: 'var(--surface)',
-        text: 'var(--text)',
-        muted: 'var(--muted)',
-        glass: 'var(--glass)',
-        neon: 'var(--neon)',
-        accent: 'var(--accent)'
+        // Use rgb(...) with the alpha placeholder so classes like bg-surface/60 work
+        bg: 'rgb(var(--bg-rgb) / <alpha-value>)',
+        surface: 'rgb(var(--surface-rgb) / <alpha-value>)',
+        text: 'rgb(var(--text-rgb) / <alpha-value>)',
+        muted: 'rgb(var(--muted-rgb) / <alpha-value>)',
+        glass: 'rgb(var(--glass-rgb) / <alpha-value>)',
+        neon: 'rgb(var(--neon-rgb) / <alpha-value>)',
+        accent: 'rgb(var(--accent-rgb) / <alpha-value>)'
       },
       fontFamily: {
         heading: ['Poppins', 'system-ui', 'sans-serif'],
