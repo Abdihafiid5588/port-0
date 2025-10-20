@@ -1,95 +1,107 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* src/styles/index.css */
 
-/* Theme tokens via CSS variables */
-:root, html.theme-dark {
-  --bg: #071028; /* background (dark) */
-  --surface: #0b1a2b; /* surface (dark) */
-  --text: #e2e8f0;
-  --muted: #94a3b8; /* muted text dark */
+/* -------------------------
+   Theme color variables (RGB + hex fallbacks)
+   -------------------------
+   We expose both --*-rgb (for Tailwind alpha aware usage)
+   and --* (hex) for any existing CSS that expects hex values.
+   Toggle themes by adding class "theme-light" or "theme-dark" on <html>.
+*/
+
+/* Default (light) */
+:root {
+  /* RGB triplets for Tailwind alpha color usage */
+  --bg-rgb: 248 250 252;        /* #f8fafc */
+  --surface-rgb: 241 245 249;   /* #f1f5f9 */
+  --text-rgb: 71 85 105;        /* #475569 (muted dark text) */
+  --muted-rgb: 148 163 184;     /* #94a3b8 */
+  --glass-rgb: 255 255 255;     /* white for glass overlay in light */
+  --neon-rgb: 0 245 255;        /* #00f5ff */
+  --accent-rgb: 255 107 107;    /* #ff6b6b */
+
+  /* Hex fallbacks for existing styles */
+  --bg: #f8fafc;
+  --surface: #f1f5f9;
+  --text: #475569;
+  --muted: #94a3b8;
   --glass: rgba(255,255,255,0.06);
   --neon: #00f5ff;
   --accent: #ff6b6b;
 }
-html.theme-light {
-  --bg: #f8fafc; /* background (light) */
-  --surface: #ffffff; /* or #f1f5f9 subtle */
-  --text: #0f172a;
-  --muted: #475569; /* muted text light */
-  --glass: rgba(2,6,23,0.04);
-  --neon: #00d6df; /* slightly dimmer in light */
+
+/* Dark theme override (apply class "theme-dark" on <html> or body) */
+html.theme-dark, :root.theme-dark {
+  --bg-rgb: 7 16 40;            /* #071028 */
+  --surface-rgb: 11 26 43;      /* #0b1a2b */
+  --text-rgb: 148 163 184;      /* #94a3b8 (light text) */
+  --muted-rgb: 148 163 184;     /* #94a3b8 */
+  --glass-rgb: 7 16 40;         /* use dark base for glass blending if needed */
+  --neon-rgb: 0 245 255;        /* #00f5ff */
+  --accent-rgb: 255 107 107;    /* #ff6b6b */
+
+  --bg: #071028;
+  --surface: #0b1a2b;
+  --text: #94a3b8;
+  --muted: #94a3b8;
+  --glass: rgba(255,255,255,0.06);
+  --neon: #00f5ff;
   --accent: #ff6b6b;
 }
 
-html, body, #root {
-  height: 100%;
+/* -------------------------
+   Tailwind base + utilities
+   ------------------------- */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Basic font smoothing + default body font using Tailwind tokens */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
+
+/* Default body uses CSS var that some places may reference directly */
 body {
-  @apply bg-bg text-text font-body antialiased;
-  background-image: var(--hero-gradient, linear-gradient(135deg,#001122 0%, #071028 40%, #0b1a2b 100%));
-  background-attachment: fixed;
+  background-color: rgb(var(--bg-rgb) / 1);
+  color: rgb(var(--text-rgb) / 1);
+  font-family: theme('fontFamily.body');
 }
 
-/********* Base gradient + noise overlay *********/
-.bg-gradient {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(135deg,#001122 0%, #071028 40%, #0b1a2b 100%);
-  z-index: -2;
-  will-change: transform;
-}
-.noise-overlay::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: .06;
-  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="4" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23n)" opacity="0.4"/></svg>');
-  mix-blend-mode: overlay;
+/* example: semantic header glass using new tokens */
+.header-glass {
+  /* use Tailwind classes if preferred; this is a helper for legacy @apply usage */
+  background-color: rgb(var(--surface-rgb) / 0.6); /* same as bg-surface/60 */
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
-/********* Glint button pseudo-element *********/
-.glint-btn {
-  position: relative;
-  overflow: hidden;
-}
-.glint-btn::after {
-  content: "";
+/* small helpers */
+.skip-to-content {
   position: absolute;
-  top: -100%;
-  left: -50%;
-  width: 50%;
-  height: 300%;
-  transform: rotate(25deg);
-  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.6) 50%, rgba(255,255,255,0) 100%);
-  opacity: 0;
-  transition: opacity .25s ease;
+  top: -40px;
+  left: 0;
+  background: rgb(var(--neon-rgb) / 1);
+  color: #fff;
+  padding: 8px 12px;
+  z-index: 9999;
+  transition: top 0.2s ease;
 }
-.glint-btn:hover::after { opacity: .9; animation: glint 0.8s forwards; }
-@keyframes glint {
-  0% { transform: translateX(-150%) rotate(25deg); }
-  100% { transform: translateX(250%) rotate(25deg); }
-}
+.skip-to-content:focus { top: 12px; }
 
-/* Utility classes */
-.glass {
-  background: var(--glass);
-  backdrop-filter: saturate(180%) blur(16px);
-}
-.focus-ring {
-  @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-neon focus-visible:ring-offset-2 focus-visible:ring-offset-bg;
+/* text gradient helper for headings */
+.text-gradient {
+  background-image: linear-gradient(135deg, rgb(var(--neon-rgb) / 1) 0%, rgba(124,249,255,0.8) 50%, rgb(var(--neon-rgb) / 1) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-/* Progress bars */
-.skill-track { @apply w-full h-2 rounded-full bg-surface/60; }
-.skill-bar { @apply h-2 rounded-full bg-neon shadow-neon-sm will-change-transform; }
-
-/* Left nav width helper */
-:root{ --left-nav-w: 5rem; }
-@media (max-width: 768px){ :root{ --left-nav-w: 0rem; } }
-
-/* Smooth scrolling */
-html { scroll-behavior: smooth; }
+/* reduced-motion fallback */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
